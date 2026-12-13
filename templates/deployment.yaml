@@ -1,49 +1,23 @@
-# ============================================================
-# Шаблон к заданию 3. Deployment — «Управляемое приложение»
-# ------------------------------------------------------------
-# Напоминание из лекции: Deployment -> ReplicaSet -> Pod.
-# Мы описываем ЖЕЛАЕМОЕ состояние, а контроллеры кластера
-# приводят фактическое состояние к нему.
-#
-# Перед началом создайте namespace (один раз):
-#   kubectl create namespace demo
-# ============================================================
-
-apiVersion: apps/v1     # Deployment живёт в API-группе apps
+apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: <ВПИШИТЕ имя deployment>        # договоримся: calc-app
-  namespace: <ВПИШИТЕ namespace>        # тот, что создали выше
+  name: calc-app
+  namespace: demo
 
 spec:
-  # Сколько копий приложения должно работать постоянно?
-  # Для лабораторной — 3.
-  replicas: <ВПИШИТЕ число копий>
-
+  replicas: 3
   selector:
     matchLabels:
-      # По этой бирке ReplicaSet узнает "свои" поды.
-      # ДОЛЖНА совпадать с labels в template ниже — иначе кластер
-      # отклонит манифест при проверке. Вспомните, почему?
-      app: <ВПИШИТЕ label>
-
-  template:               # шаблон, по которому создаются поды
+      app: calc-app
+  template:
     metadata:
       labels:
-        app: <ВПИШИТЕ label>            # тот же label, что выше!
+        app: calc-app
     spec:
       containers:
         - name: calc-app
-          image: <ВПИШИТЕ образ:тег>     # как в задании 2
-          imagePullPolicy: <ВПИШИТЕ политику>   # и политика та же
+          image: calc-app:v1
+          imagePullPolicy: Never
           ports:
-            - containerPort: <ВПИШИТЕ порт>
-
-# ------------------------------------------------------------
-# После заполнения:
-#   kubectl apply -f deployment.yaml
-#   kubectl rollout status deployment/calc-app -n demo
-#   kubectl get deployments,replicasets,pods -n demo
-# Ожидается: deployment 3/3, один replicaset, три пода Running.
-# ------------------------------------------------------------
+            - containerPort: 5000
